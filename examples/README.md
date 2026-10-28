@@ -50,7 +50,7 @@ The reading prints to your screen.
 | `10-chinese-chat.ts` | Do everything in Chinese (中文全程对话). | unicode end-to-end |
 | `11-agent-as-tool.ts` | Use the Ziwei agent as **one tool** inside your own GPT agent. | agents-as-tools |
 | `12-qimen-decision.ts` | Analyze one concrete decision and, when needed, calculate action windows with Qimen. | `iztroQimenAgent` + question time |
-| `13-fast-ziwei-session-best-practice.ts` | Illustrative customer-style multi-turn integration with a profile configured once. | `iztroZiweiFastAgent` + `ChatSession` |
+| `13-fast-ziwei-session.ts` | Illustrative customer-style multi-turn integration with a profile configured once. | `iztroZiweiFastAgent` + `ChatSession` |
 | `fullstack-demo/` | The same React chat workbench backed by this JS SDK: list, rename, delete, fork, edit, charts, Markdown, and streaming. | production integration shape |
 
 ## A few words you'll see
@@ -85,3 +85,15 @@ The reading prints to your screen.
 - **`Cannot find module '../src/index.js'`** → run from the project root, after `npm install`.
 
 Each example is self-contained — copy one, change the question, and you have your own app.
+
+## Providing birth information: which example should I copy?
+
+Choose **one** file. Each example runs independently, with no mode to select.
+
+1. **You already know the birth information:** copy [14: instructions](14-birth-profile-instructions.ts). Edit the three birth values in `instructions`. This is the simplest starting point.
+2. **Your app saves birth information in customer accounts:** copy [15: UserContext](15-birth-profile-user-context.ts). Your developer connects the saved account data. The instructions function explicitly gives those fields to the model.
+3. **Let customers tell the assistant their birth information:** copy [16: conversation](16-birth-profile-conversation.ts). Birth details appear in the customer message; follow-up messages use the same session.
+
+Start with the comment at the top of your chosen file: it explains when to use it, what to change, and how to run it. Set `ZIWEI_API_KEY` before running. Dates are Gregorian and birth times are local clock times including AM/PM, not time-branch indexes. If your calculation convention requires birthplace/timezone, collect and supply those too.
+
+`UserContext` is a type defined in example 15, not a package import. Passing context alone does not make it visible to the model; the instructions function is required here. Keep API keys out of prompts and use a separate session per customer.

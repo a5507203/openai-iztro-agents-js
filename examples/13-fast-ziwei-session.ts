@@ -1,15 +1,20 @@
 /**
- * Example 13 — Fast Ziwei managed session (illustrative best-practice shape).
+ * Example 13 — Fast Ziwei managed session.
  *
- * This mirrors a common customer integration: configure the person's profile once in
- * the agent instructions, choose the faster, lower-token Ziwei model, and reuse one
- * ChatSession for follow-up turns instead of repeating birth details.
+ * NOTE: The fast model is less reliable at following context across multiple
+ * turns. ChatSession preserves message history, but does not guarantee the model
+ * will correctly use earlier details. Restate key birth information, the person
+ * being discussed, and the target year when asking follow-up questions. Prefer
+ * the standard Ziwei agent for conversations that depend heavily on prior turns.
+ *
+ * This example configures a birth profile in agent instructions and reuses one
+ * ChatSession for follow-up turns with the faster, lower-token Ziwei model.
  *
  * This is an example, not a complete production backend. Keep the API key server-side,
  * derive `externalUserId` from your authenticated user, and persist `sessionId` in your
  * own database when the conversation must survive a process restart.
  *
- * Run: ZIWEI_API_KEY=sk_ziwei_... npx tsx examples/13-fast-ziwei-session-best-practice.ts
+ * Run: ZIWEI_API_KEY=sk_ziwei_... npx tsx examples/13-fast-ziwei-session.ts
  */
 
 import { run } from '@openai/agents';
@@ -23,7 +28,7 @@ function requireApiKey(): string {
 }
 
 function messageWithLocalTime(message: string): string {
-  return `${message}\n发送时间：${new Date().toISOString()}`;
+  return `${message}\nSent at: ${new Date().toISOString()}`;
 }
 
 async function main(): Promise<void> {
@@ -31,9 +36,9 @@ async function main(): Promise<void> {
   const agent = iztroZiweiFastAgent({
     apiKey,
     instructions:
-      '回答尽可能精短有力、通俗易懂；列出关键词、原因和结论即可。' +
-      '用户未明确要求时不主动提供建议，回答控制在 100 字左右。' +
-      '分析对象：birthday=1993-11-07，birth_hour=10，gender=女。',
+      'Reply in English using plain language. Include key points, reasons, and a conclusion. ' +
+      'Keep replies around 100 words and offer advice only when asked. ' +
+      'Birth profile: Gregorian birthday=1993-11-07, local birth time=10:00 AM, gender=female. ',
     modelSettings: { reasoning: { effort: 'none' } },
   });
   const session = new ChatSession({
@@ -43,9 +48,9 @@ async function main(): Promise<void> {
 
   try {
     const questions = [
-      '分析我 2028 年的事业变化。',
-      '继续比较 2029 年与 2028 年的事业变化。',
-      '分析我在感情关系中需要注意的模式。',
+      'How might my career change in 2028?',
+      'Compare my career outlook in 2029 with 2028.',
+      'What patterns should I watch for in romantic relationships?',
     ];
     for (const question of questions) {
       const result = await run(agent, messageWithLocalTime(question), { session });
